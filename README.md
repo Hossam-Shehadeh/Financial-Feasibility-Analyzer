@@ -90,38 +90,38 @@ Get intelligent recommendations and actionable insights based on your project da
 ### Quick Start
 
 1. **Clone the repository**
-   \`\`\`bash
-   git clone https://github.com/yourusername/financial-feasibility-app.git
+   ```
+   git clone https://github.com/Hossam-Shehadeh/Financial-Feasibility-Analyzer.git
    cd financial-feasibility-app
-   \`\`\`
+   ```
 
 2. **Install dependencies**
-   \`\`\`bash
+   ```
    npm install
    # or
    yarn install
    # or
    pnpm install
-   \`\`\`
+   ```
 
 3. **Run the development server**
-   \`\`\`bash
+   ```
    npm run dev
    # or
    yarn dev
    # or
    pnpm dev
-   \`\`\`
+   ```
 
 4. **Open your browser**
    Navigate to [http://localhost:3000](http://localhost:3000)
 
 ### Build for Production
 
-\`\`\`bash
+```
 npm run build
 npm start
-\`\`\`
+```
 
 ---
 
@@ -191,7 +191,7 @@ Your Excel file should have the following structure:
 
 ## 📁 Project Structure
 
-\`\`\`
+```
 financial-feasibility-app/
 ├── app/
 │   ├── layout.tsx          # Root layout with fonts and metadata
@@ -216,7 +216,7 @@ financial-feasibility-app/
 │   └── project.ts          # TypeScript type definitions
 └── public/
     └── images/             # Static assets
-\`\`\`
+```
 
 ---
 
@@ -225,23 +225,23 @@ financial-feasibility-app/
 ### Payback Period
 Time required to recover the initial investment.
 
-\`\`\`typescript
+```typescript
 Payback Period = Initial Investment / Average Annual Cash Flow
-\`\`\`
+```
 
 ### Net Present Value (NPV)
 Present value of future cash flows minus initial investment.
 
-\`\`\`typescript
+```typescript
 NPV = Σ [Cash Flow / (1 + Discount Rate)^Year] - Initial Investment
-\`\`\`
+```
 
 ### Return on Investment (ROI)
 Percentage return on the initial investment.
 
-\`\`\`typescript
+```typescript
 ROI = [(Total Cash Flows - Initial Investment) / Initial Investment] × 100
-\`\`\`
+```
 
 ### Internal Rate of Return (IRR)
 Discount rate that makes NPV equal to zero (calculated using Newton-Raphson method).

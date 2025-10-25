@@ -1,0 +1,2088 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financial Feasibility Analysis - Assignment #1</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --bg-light: #f8f9fa;
+            --bg-dark: #1a1a2e;
+            --card-light: #ffffff;
+            --card-dark: #16213e;
+            --text-light: #333333;
+            --text-dark: #e0e0e0;
+            --border-light: #dee2e6;
+            --border-dark: #2d3748;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-light);
+            color: var(--text-light);
+            transition: all 0.3s ease;
+            overflow-x: hidden;
+        }
+
+        body.dark-mode {
+            background: var(--bg-dark);
+            color: var(--text-dark);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: var(--primary-gradient);
+            color: white;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .app-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .dark-mode-toggle {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .dark-mode-toggle:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.05);
+        }
+
+        /* Progress Indicator */
+        .progress-indicator {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            padding: 20px;
+            background: white;
+            margin: 20px 0;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        body.dark-mode .progress-indicator {
+            background: var(--card-dark);
+        }
+
+        .progress-step {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .step-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .step-circle.active {
+            background: var(--primary-gradient);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .step-circle.completed {
+            background: var(--success);
+            color: white;
+        }
+
+        .step-arrow {
+            color: #ccc;
+            font-size: 1.5rem;
+        }
+
+        /* Screens */
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Welcome Screen */
+        .hero-section {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 80px 40px;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .hero-section h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+
+        .hero-section p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 40px 0;
+        }
+
+        .metric-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+
+        body.dark-mode .metric-card {
+            background: var(--card-dark);
+        }
+
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .metric-card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .metric-card p {
+            line-height: 1.6;
+            color: #666;
+        }
+
+        body.dark-mode .metric-card p {
+            color: #aaa;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .btn-primary {
+            background: var(--primary-gradient);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Input Screen */
+        .input-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        body.dark-mode .input-section {
+            background: var(--card-dark);
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: #667eea;
+        }
+
+        .global-settings {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #555;
+        }
+
+        body.dark-mode .form-group label {
+            color: #ccc;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 12px;
+            border: 2px solid var(--border-light);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        body.dark-mode .form-group input,
+        body.dark-mode .form-group select {
+            background: #2d3748;
+            border-color: var(--border-dark);
+            color: white;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group input.error {
+            border-color: var(--danger);
+        }
+
+        .project-cards {
+            display: grid;
+            gap: 20px;
+        }
+
+        .project-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            border-left: 5px solid;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        body.dark-mode .project-card {
+            background: var(--card-dark);
+        }
+
+        .project-card.project-a { border-left-color: #667eea; }
+        .project-card.project-b { border-left-color: #28a745; }
+        .project-card.project-c { border-left-color: #ffc107; }
+        .project-card.project-d { border-left-color: #dc3545; }
+        .project-card.project-e { border-left-color: #17a2b8; }
+
+        .project-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .project-name {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            border-radius: 20px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-small:hover {
+            transform: scale(1.05);
+        }
+
+        .cash-flow-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .cash-flow-table th,
+        .cash-flow-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        body.dark-mode .cash-flow-table th,
+        body.dark-mode .cash-flow-table td {
+            border-bottom-color: var(--border-dark);
+        }
+
+        .cash-flow-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+        }
+
+        body.dark-mode .cash-flow-table th {
+            background: #2d3748;
+        }
+
+        .cash-flow-table input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid var(--border-light);
+            border-radius: 5px;
+            font-family: monospace;
+        }
+
+        body.dark-mode .cash-flow-table input {
+            background: #2d3748;
+            border-color: var(--border-dark);
+            color: white;
+        }
+
+        .sample-templates {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .template-btn {
+            flex: 1;
+            min-width: 200px;
+            padding: 20px;
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        body.dark-mode .template-btn {
+            background: var(--card-dark);
+        }
+
+        .template-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-3px);
+        }
+
+        .excel-actions {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .completion-indicator {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        body.dark-mode .completion-indicator {
+            background: #2d3748;
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 20px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary-gradient);
+            transition: width 0.5s ease;
+        }
+
+        /* Analysis Dashboard */
+        .formula-panel {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        body.dark-mode .formula-panel {
+            background: var(--card-dark);
+        }
+
+        .formula-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .formula-content {
+            margin-top: 20px;
+            font-family: monospace;
+            line-height: 2;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        body.dark-mode .formula-content {
+            background: #2d3748;
+        }
+
+        .formula-content.collapsed {
+            display: none;
+        }
+
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .analysis-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        body.dark-mode .analysis-card {
+            background: var(--card-dark);
+        }
+
+        .metric-value {
+            font-size: 2rem;
+            font-weight: 700;
+            font-family: monospace;
+            margin: 10px 0;
+        }
+
+        .metric-value.best {
+            color: var(--success);
+        }
+
+        .best-indicator {
+            display: inline-block;
+            background: var(--success);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-left: 10px;
+        }
+
+        .comparison-table {
+            width: 100%;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        body.dark-mode .comparison-table {
+            background: var(--card-dark);
+        }
+
+        .comparison-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 15px;
+            text-align: center;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        body.dark-mode .comparison-table th,
+        body.dark-mode .comparison-table td {
+            border-bottom-color: var(--border-dark);
+        }
+
+        .comparison-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+        }
+
+        body.dark-mode .comparison-table th {
+            background: #2d3748;
+        }
+
+        .comparison-table .best-value {
+            background: rgba(40, 167, 69, 0.1);
+            font-weight: 700;
+            color: var(--success);
+        }
+
+        .recommendation-box {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .recommendation-box h2 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+        }
+
+        .recommendation-box ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .recommendation-box li {
+            padding: 10px 0;
+            font-size: 1.1rem;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        body.dark-mode .chart-container {
+            background: var(--card-dark);
+        }
+
+        .chart-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        /* Report Screen */
+        .report-container {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            font-family: monospace;
+        }
+
+        body.dark-mode .report-container {
+            background: var(--card-dark);
+        }
+
+        .report-header {
+            text-align: center;
+            border-top: 3px double #333;
+            border-bottom: 3px double #333;
+            padding: 20px 0;
+            margin-bottom: 30px;
+        }
+
+        .report-header h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .report-section {
+            margin-bottom: 40px;
+            page-break-inside: avoid;
+        }
+
+        .report-section h2 {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .calculation-block {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            white-space: pre-line;
+            line-height: 1.8;
+        }
+
+        body.dark-mode .calculation-block {
+            background: #2d3748;
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            background: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            animation: slideIn 0.3s ease;
+            min-width: 300px;
+        }
+
+        body.dark-mode .toast {
+            background: var(--card-dark);
+        }
+
+        .toast.success { border-left: 5px solid var(--success); }
+        .toast.error { border-left: 5px solid var(--danger); }
+        .toast.warning { border-left: 5px solid var(--warning); }
+
+        @keyframes slideIn {
+            from { transform: translateX(400px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            border: 3px solid rgba(0,0,0,0.1);
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero-section h1 { font-size: 2rem; }
+            .metrics-grid { grid-template-columns: 1fr; }
+            .button-group { flex-direction: column; }
+            .analysis-grid { grid-template-columns: 1fr; }
+            .charts-grid { grid-template-columns: 1fr; }
+            .global-settings { grid-template-columns: 1fr; }
+        }
+
+        /* Print Styles */
+        @media print {
+            .app-header, .progress-indicator, .btn, .button-group { display: none; }
+            .report-container { box-shadow: none; }
+            body { background: white; color: black; }
+        }
+
+        /* Tooltips */
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            background-color: #555;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 8px 12px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            white-space: nowrap;
+            font-size: 0.9rem;
+        }
+
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* Confetti */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: #667eea;
+            position: absolute;
+            animation: confetti-fall 3s linear forwards;
+        }
+
+        @keyframes confetti-fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="app-header">
+        <div class="app-title">💼 Financial Feasibility Analysis</div>
+        <div class="header-controls">
+            <button class="dark-mode-toggle" onclick="toggleDarkMode()">🌙 Dark Mode</button>
+        </div>
+    </div>
+
+    <!-- Progress Indicator -->
+    <div class="container">
+        <div class="progress-indicator" id="progressIndicator">
+            <div class="progress-step">
+                <div class="step-circle" id="step1">1</div>
+                <span>Welcome</span>
+            </div>
+            <div class="step-arrow">→</div>
+            <div class="progress-step">
+                <div class="step-circle" id="step2">2</div>
+                <span>Input Data</span>
+            </div>
+            <div class="step-arrow">→</div>
+            <div class="progress-step">
+                <div class="step-circle" id="step3">3</div>
+                <span>Analysis</span>
+            </div>
+            <div class="step-arrow">→</div>
+            <div class="progress-step">
+                <div class="step-circle" id="step4">4</div>
+                <span>Report</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Screen 1: Welcome -->
+    <div class="screen active" id="screen1">
+        <div class="container">
+            <div class="hero-section">
+                <h1>📊 Financial Feasibility Analysis</h1>
+                <p><strong>Assignment #1 - First Semester 2025-2026</strong></p>
+                <p>Comprehensive Investment Project Evaluation Tool</p>
+            </div>
+
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <h3>⏱️ Payback Period</h3>
+                    <p>Time required to recover the initial investment. <strong>Shortest is best!</strong> Measures how quickly you'll get your money back.</p>
+                </div>
+                <div class="metric-card">
+                    <h3>💰 Net Present Value (NPV)</h3>
+                    <p>Present value of all future cash flows minus initial investment. <strong>Highest is best!</strong> Accounts for time value of money.</p>
+                </div>
+                <div class="metric-card">
+                    <h3>📈 Return on Investment (ROI)</h3>
+                    <p>Percentage return on your investment. <strong>Highest is best!</strong> Shows profitability as a percentage.</p>
+                </div>
+                <div class="metric-card">
+                    <h3>🎯 Internal Rate of Return (IRR)</h3>
+                    <p>Discount rate that makes NPV equal to zero. <strong>Highest is best!</strong> Indicates the project's efficiency.</p>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button class="btn btn-primary" onclick="showScreen('screen2')">🚀 Get Started</button>
+                <button class="btn btn-secondary" onclick="loadSampleData('tech')">📋 Load Sample Data</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Screen 2: Data Input -->
+    <div class="screen" id="screen2">
+        <div class="container">
+            <div class="input-section">
+                <h2 class="section-title">⚙️ Global Settings</h2>
+                <div class="global-settings">
+                    <div class="form-group">
+                        <label>Discount Rate (%)</label>
+                        <input type="number" id="discountRate" value="6" min="0" max="100" step="0.1" onchange="saveData()">
+                    </div>
+                    <div class="form-group">
+                        <label>Number of Years</label>
+                        <input type="number" id="numYears" value="5" min="1" max="10" onchange="updateYears()">
+                    </div>
+                    <div class="form-group">
+                        <label>Number of Projects</label>
+                        <input type="number" id="numProjects" value="3" min="1" max="5" onchange="updateProjects()">
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-section">
+                <h2 class="section-title">📁 Sample Templates</h2>
+                <div class="sample-templates">
+                    <button class="template-btn" onclick="loadSampleData('tech')">
+                        <strong>💻 Tech Startup</strong><br>
+                        <small>Software projects with steady returns</small>
+                    </button>
+                    <button class="template-btn" onclick="loadSampleData('realestate')">
+                        <strong>🏢 Real Estate</strong><br>
+                        <small>Property investments with growth</small>
+                    </button>
+                    <button class="template-btn" onclick="loadSampleData('manufacturing')">
+                        <strong>🏭 Manufacturing</strong><br>
+                        <small>Industrial projects with high returns</small>
+                    </button>
+                </div>
+            </div>
+
+            <div class="input-section">
+                <h2 class="section-title">📊 Excel Integration</h2>
+                <div class="excel-actions">
+                    <button class="btn btn-secondary" onclick="downloadTemplate()">⬇️ Download Template</button>
+                    <button class="btn btn-secondary" onclick="document.getElementById('excelUpload').click()">⬆️ Upload Excel</button>
+                    <button class="btn btn-secondary" onclick="exportCurrentData()">💾 Export Current Data</button>
+                    <input type="file" id="excelUpload" accept=".xlsx,.xls" style="display:none" onchange="importExcel(event)">
+                </div>
+            </div>
+
+            <div class="completion-indicator">
+                <span><strong>Completion:</strong></span>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+                <span id="progressText">0%</span>
+            </div>
+
+            <div id="projectsContainer"></div>
+
+            <div class="button-group" style="margin-top: 30px;">
+                <button class="btn btn-secondary" onclick="showScreen('screen1')">← Back</button>
+                <button class="btn btn-primary" id="analyzeBtn" onclick="analyzeData()" disabled>📊 Analyze Projects</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Screen 3: Analysis Dashboard -->
+    <div class="screen" id="screen3">
+        <div class="container">
+            <div class="formula-panel">
+                <div class="formula-header" onclick="toggleFormulas()">
+                    <h2 class="section-title">📐 Financial Formulas</h2>
+                    <span id="formulaToggle">▼</span>
+                </div>
+                <div class="formula-content" id="formulaContent">
+                    <strong>ROI (Return on Investment):</strong><br>
+                    ROI = (Annual Profit / Investment) × 100%<br>
+                    Annual Profit = (Total Returns - Investment) / Duration<br>
+                    <em>Choose HIGHEST</em><br><br>
+
+                    <strong>IRR (Internal Rate of Return):</strong><br>
+                    Initial Investment = Σ(Annual Cash Flow / (1 + IRR)ᵗ)<br>
+                    Solved using Newton-Raphson method<br>
+                    <em>Choose HIGHEST (Higher is better!)</em><br><br>
+
+                    <strong>NPV (Net Present Value):</strong><br>
+                    NPV = Σ(Cash Flow / (1 + r)ᵗ) - Initial Investment<br>
+                    <em>Choose HIGHEST</em><br><br>
+
+                    <strong>Payback Period:</strong><br>
+                    Time to recover initial investment<br>
+                    <em>Choose SHORTEST</em>
+                </div>
+            </div>
+
+            <div id="analysisResults"></div>
+
+            <div class="button-group" style="margin-top: 30px;">
+                <button class="btn btn-secondary" onclick="showScreen('screen2')">← Edit Data</button>
+                <button class="btn btn-primary" onclick="showScreen('screen4')">📄 View Detailed Report</button>
+                <button class="btn btn-secondary" onclick="exportAnalysis()">💾 Export Analysis</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Screen 4: Detailed Report -->
+    <div class="screen" id="screen4">
+        <div class="container">
+            <div class="report-container" id="reportContainer">
+                <!-- Report content will be generated here -->
+            </div>
+
+            <div class="button-group" style="margin-top: 30px;">
+                <button class="btn btn-secondary" onclick="showScreen('screen3')">← Back to Analysis</button>
+                <button class="btn btn-primary" onclick="showScreen('screen1')">🔄 New Analysis</button>
+                <button class="btn btn-secondary" onclick="exportToExcel()">📊 Download Excel</button>
+                <button class="btn btn-secondary" onclick="exportToPDF()">📄 Download PDF</button>
+                <button class="btn btn-secondary" onclick="window.print()">🖨️ Print</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        // Global state
+        let appData = {
+            discountRate: 6,
+            numYears: 5,
+            numProjects: 3,
+            projects: []
+        };
+
+        let charts = {};
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadFromLocalStorage();
+            updateProjects();
+            updateProgress();
+            
+            // Auto-save every 30 seconds
+            setInterval(saveData, 30000);
+
+            // Keyboard shortcuts
+            document.addEventListener('keydown', (e) => {
+                if (e.ctrlKey && e.key === 's') {
+                    e.preventDefault();
+                    saveData();
+                    showToast('Data saved!', 'success');
+                }
+                if (e.ctrlKey && e.key === 'e') {
+                    e.preventDefault();
+                    exportCurrentData();
+                }
+            });
+        });
+
+        // Screen management
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            
+            // Update progress indicator
+            const stepNum = parseInt(screenId.replace('screen', ''));
+            document.querySelectorAll('.step-circle').forEach((circle, idx) => {
+                circle.classList.remove('active', 'completed');
+                if (idx + 1 === stepNum) {
+                    circle.classList.add('active');
+                } else if (idx + 1 < stepNum) {
+                    circle.classList.add('completed');
+                }
+            });
+
+            // Generate analysis if moving to screen 3
+            if (screenId === 'screen3') {
+                generateAnalysis();
+            }
+
+            // Generate report if moving to screen 4
+            if (screenId === 'screen4') {
+                generateReport();
+            }
+
+            window.scrollTo(0, 0);
+        }
+
+        // Dark mode
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            const isDark = document.body.classList.contains('dark-mode');
+            localStorage.setItem('darkMode', isDark);
+            
+            // Update charts if they exist
+            if (Object.keys(charts).length > 0) {
+                generateAnalysis();
+            }
+        }
+
+        // Load dark mode preference
+        if (localStorage.getItem('darkMode') === 'true') {
+            document.body.classList.add('dark-mode');
+        }
+
+        // Update projects
+        function updateProjects() {
+            const numProjects = parseInt(document.getElementById('numProjects').value);
+            const numYears = parseInt(document.getElementById('numYears').value);
+            
+            appData.numProjects = numProjects;
+            appData.numYears = numYears;
+            
+            // Ensure we have the right number of projects
+            while (appData.projects.length < numProjects) {
+                const projectIndex = appData.projects.length;
+                const projectName = String.fromCharCode(65 + projectIndex); // A, B, C, etc.
+                appData.projects.push({
+                    name: `Project ${projectName}`,
+                    initialInvestment: 0,
+                    cashFlows: Array(numYears).fill(0)
+                });
+            }
+            
+            if (appData.projects.length > numProjects) {
+                appData.projects = appData.projects.slice(0, numProjects);
+            }
+            
+            // Update cash flows array length
+            appData.projects.forEach(project => {
+                if (project.cashFlows.length < numYears) {
+                    project.cashFlows = [...project.cashFlows, ...Array(numYears - project.cashFlows.length).fill(0)];
+                } else if (project.cashFlows.length > numYears) {
+                    project.cashFlows = project.cashFlows.slice(0, numYears);
+                }
+            });
+            
+            renderProjects();
+            updateProgress();
+            saveData();
+        }
+
+        function updateYears() {
+            updateProjects();
+        }
+
+        // Render projects
+        function renderProjects() {
+            const container = document.getElementById('projectsContainer');
+            const projectClasses = ['project-a', 'project-b', 'project-c', 'project-d', 'project-e'];
+            
+            container.innerHTML = appData.projects.map((project, idx) => `
+                <div class="project-card ${projectClasses[idx]}">
+                    <div class="project-header">
+                        <input type="text" class="project-name" value="${project.name}" 
+                               onchange="updateProjectName(${idx}, this.value)" 
+                               style="border: none; background: transparent; font-size: 1.5rem; font-weight: 600;">
+                        <div class="quick-actions">
+                            <button class="btn-small" onclick="autoFillEqual(${idx})" style="background: #667eea; color: white;">Auto-fill Equal</button>
+                            ${idx > 0 ? `<button class="btn-small" onclick="copyFromFirst(${idx})" style="background: #28a745; color: white;">Copy from A</button>` : ''}
+                            <button class="btn-small" onclick="clearProject(${idx})" style="background: #dc3545; color: white;">Clear</button>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Initial Investment ($)</label>
+                        <input type="number" value="${project.initialInvestment}" 
+                               onchange="updateInitialInvestment(${idx}, this.value)"
+                               placeholder="0.00" step="1000">
+                    </div>
+                    
+                    <table class="cash-flow-table">
+                        <thead>
+                            <tr>
+                                <th>Year</th>
+                                ${Array.from({length: appData.numYears}, (_, i) => `<th>Year ${i + 1}</th>`).join('')}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Cash Flow ($)</strong></td>
+                                ${project.cashFlows.map((cf, cfIdx) => `
+                                    <td>
+                                        <input type="number" value="${cf}" 
+                                               onchange="updateCashFlow(${idx}, ${cfIdx}, this.value)"
+                                               placeholder="0.00" step="1000">
+                                    </td>
+                                `).join('')}
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            `).join('');
+        }
+
+        // Update functions
+        function updateProjectName(idx, value) {
+            appData.projects[idx].name = value;
+            saveData();
+        }
+
+        function updateInitialInvestment(idx, value) {
+            appData.projects[idx].initialInvestment = parseFloat(value) || 0;
+            updateProgress();
+            saveData();
+        }
+
+        function updateCashFlow(idx, cfIdx, value) {
+            appData.projects[idx].cashFlows[cfIdx] = parseFloat(value) || 0;
+            updateProgress();
+            saveData();
+        }
+
+        // Quick actions
+        function autoFillEqual(idx) {
+            const investment = appData.projects[idx].initialInvestment;
+            if (investment > 0) {
+                const equalAmount = Math.round(investment / appData.numYears);
+                appData.projects[idx].cashFlows = Array(appData.numYears).fill(equalAmount);
+                renderProjects();
+                updateProgress();
+                saveData();
+                showToast('Auto-filled with equal amounts', 'success');
+            } else {
+                showToast('Please enter initial investment first', 'warning');
+            }
+        }
+
+        function copyFromFirst(idx) {
+            appData.projects[idx].initialInvestment = appData.projects[0].initialInvestment;
+            appData.projects[idx].cashFlows = [...appData.projects[0].cashFlows];
+            renderProjects();
+            updateProgress();
+            saveData();
+            showToast('Copied from Project A', 'success');
+        }
+
+        function clearProject(idx) {
+            appData.projects[idx].initialInvestment = 0;
+            appData.projects[idx].cashFlows = Array(appData.numYears).fill(0);
+            renderProjects();
+            updateProgress();
+            saveData();
+            showToast('Project cleared', 'success');
+        }
+
+        // Progress tracking
+        function updateProgress() {
+            let totalFields = 0;
+            let filledFields = 0;
+            
+            appData.projects.forEach(project => {
+                totalFields += 1 + appData.numYears; // investment + cash flows
+                if (project.initialInvestment > 0) filledFields++;
+                project.cashFlows.forEach(cf => {
+                    if (cf !== 0) filledFields++;
+                });
+            });
+            
+            const percentage = totalFields > 0 ? Math.round((filledFields / totalFields) * 100) : 0;
+            document.getElementById('progressFill').style.width = percentage + '%';
+            document.getElementById('progressText').textContent = percentage + '%';
+            
+            // Enable analyze button if complete
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            if (percentage === 100) {
+                analyzeBtn.disabled = false;
+                if (percentage === 100 && filledFields === totalFields) {
+                    createConfetti();
+                }
+            } else {
+                analyzeBtn.disabled = true;
+            }
+        }
+
+        // Sample data
+        function loadSampleData(type) {
+            const samples = {
+                tech: {
+                    projects: [
+                        { name: 'Project A', initialInvestment: 50000, cashFlows: [15000, 15000, 15000, 15000, 15000] },
+                        { name: 'Project B', initialInvestment: 40000, cashFlows: [12000, 12000, 12000, 12000, 12000] },
+                        { name: 'Project C', initialInvestment: 60000, cashFlows: [18000, 18000, 18000, 18000, 18000] }
+                    ]
+                },
+                realestate: {
+                    projects: [
+                        { name: 'Project A', initialInvestment: 200000, cashFlows: [45000, 48000, 50000, 52000, 55000] },
+                        { name: 'Project B', initialInvestment: 180000, cashFlows: [40000, 42000, 44000, 46000, 48000] },
+                        { name: 'Project C', initialInvestment: 220000, cashFlows: [50000, 52000, 54000, 56000, 60000] }
+                    ]
+                },
+                manufacturing: {
+                    projects: [
+                        { name: 'Project A', initialInvestment: 100000, cashFlows: [30000, 30000, 30000, 30000, 30000] },
+                        { name: 'Project B', initialInvestment: 85000, cashFlows: [25000, 25000, 25000, 25000, 25000] },
+                        { name: 'Project C', initialInvestment: 120000, cashFlows: [35000, 35000, 35000, 35000, 35000] }
+                    ]
+                }
+            };
+            
+            const sample = samples[type];
+            appData.projects = sample.projects.map(p => ({
+                ...p,
+                cashFlows: p.cashFlows.slice(0, appData.numYears)
+            }));
+            
+            renderProjects();
+            updateProgress();
+            saveData();
+            showToast('Sample data loaded!', 'success');
+            showScreen('screen2');
+        }
+
+        // Financial calculations
+        function calculatePayback(initial, cashFlows) {
+            let cumulative = -initial;
+            for (let i = 0; i < cashFlows.length; i++) {
+                cumulative += cashFlows[i];
+                if (cumulative >= 0) {
+                    const previousCumulative = cumulative - cashFlows[i];
+                    const fraction = Math.abs(previousCumulative) / cashFlows[i];
+                    return i + fraction;
+                }
+            }
+            return 'N/A';
+        }
+
+        function calculateNPV(initial, cashFlows, rate) {
+            const r = rate / 100;
+            let npv = -initial;
+            cashFlows.forEach((cf, i) => {
+                npv += cf / Math.pow(1 + r, i + 1);
+            });
+            return npv;
+        }
+
+        function calculateROI(initial, cashFlows) {
+            const totalReturns = cashFlows.reduce((sum, cf) => sum + cf, 0);
+            const profit = totalReturns - initial;
+            const annualProfit = profit / cashFlows.length;
+            return (annualProfit / initial) * 100;
+        }
+
+        function calculateIRR(initial, cashFlows) {
+            // Newton-Raphson method
+            let irr = 0.1; // Initial guess
+            const maxIterations = 100;
+            const tolerance = 0.0001;
+            
+            for (let i = 0; i < maxIterations; i++) {
+                let npv = -initial;
+                let derivative = 0;
+                
+                cashFlows.forEach((cf, t) => {
+                    const year = t + 1;
+                    npv += cf / Math.pow(1 + irr, year);
+                    derivative -= (year * cf) / Math.pow(1 + irr, year + 1);
+                });
+                
+                const newIrr = irr - npv / derivative;
+                
+                if (Math.abs(newIrr - irr) < tolerance) {
+                    return newIrr * 100;
+                }
+                
+                irr = newIrr;
+            }
+            
+            return irr * 100;
+        }
+
+        // Analysis
+        function analyzeData() {
+            appData.discountRate = parseFloat(document.getElementById('discountRate').value);
+            saveData();
+            showScreen('screen3');
+        }
+
+        function generateAnalysis() {
+            const results = appData.projects.map(project => {
+                const payback = calculatePayback(project.initialInvestment, project.cashFlows);
+                const npv = calculateNPV(project.initialInvestment, project.cashFlows, appData.discountRate);
+                const roi = calculateROI(project.initialInvestment, project.cashFlows);
+                const irr = calculateIRR(project.initialInvestment, project.cashFlows);
+                
+                return {
+                    name: project.name,
+                    initialInvestment: project.initialInvestment,
+                    cashFlows: project.cashFlows,
+                    payback,
+                    npv,
+                    roi,
+                    irr
+                };
+            });
+            
+            // Find best values
+            const bestPayback = Math.min(...results.filter(r => r.payback !== 'N/A').map(r => r.payback));
+            const bestNPV = Math.max(...results.map(r => r.npv));
+            const bestROI = Math.max(...results.map(r => r.roi));
+            const bestIRR = Math.max(...results.map(r => r.irr));
+            
+            // Find recommended project (most bests)
+            const scores = results.map(r => {
+                let score = 0;
+                if (r.payback === bestPayback) score++;
+                if (r.npv === bestNPV) score++;
+                if (r.roi === bestROI) score++;
+                if (r.irr === bestIRR) score++;
+                return score;
+            });
+            const recommendedIdx = scores.indexOf(Math.max(...scores));
+            const recommended = results[recommendedIdx];
+            
+            // Render analysis
+            const container = document.getElementById('analysisResults');
+            
+            // Comparison table
+            let comparisonHTML = `
+                <div class="comparison-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Metric</th>
+                                ${results.map(r => `<th>${r.name}</th>`).join('')}
+                                <th>Best</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Payback Period</strong></td>
+                                ${results.map(r => `<td class="${r.payback === bestPayback ? 'best-value' : ''}">${r.payback !== 'N/A' ? r.payback.toFixed(2) + ' years' : 'N/A'}</td>`).join('')}
+                                <td>${results.find(r => r.payback === bestPayback)?.name || 'N/A'} ✓</td>
+                            </tr>
+                            <tr>
+                                <td><strong>NPV</strong></td>
+                                ${results.map(r => `<td class="${r.npv === bestNPV ? 'best-value' : ''}">$${r.npv.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>`).join('')}
+                                <td>${results.find(r => r.npv === bestNPV).name} ✓</td>
+                            </tr>
+                            <tr>
+                                <td><strong>ROI</strong></td>
+                                ${results.map(r => `<td class="${r.roi === bestROI ? 'best-value' : ''}">${r.roi.toFixed(2)}%</td>`).join('')}
+                                <td>${results.find(r => r.roi === bestROI).name} ✓</td>
+                            </tr>
+                            <tr>
+                                <td><strong>IRR</strong></td>
+                                ${results.map(r => `<td class="${r.irr === bestIRR ? 'best-value' : ''}">${r.irr.toFixed(2)}%</td>`).join('')}
+                                <td>${results.find(r => r.irr === bestIRR).name} ✓</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            
+            // Recommendation box
+            let recommendationHTML = `
+                <div class="recommendation-box">
+                    <h2>🏆 RECOMMENDED: ${recommended.name}</h2>
+                    <ul>
+                        <li>💰 NPV: $${recommended.npv.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})} ${recommended.npv === bestNPV ? '(Best!)' : ''}</li>
+                        <li>📈 ROI: ${recommended.roi.toFixed(2)}% ${recommended.roi === bestROI ? '(Best!)' : ''}</li>
+                        <li>🎯 IRR: ${recommended.irr.toFixed(2)}% ${recommended.irr === bestIRR ? '(Best!)' : ''}</li>
+                        <li>⏱️ Payback: ${recommended.payback !== 'N/A' ? recommended.payback.toFixed(2) + ' years' : 'N/A'} ${recommended.payback === bestPayback ? '(Best!)' : ''}</li>
+                    </ul>
+                </div>
+            `;
+            
+            // Project cards
+            let cardsHTML = '<div class="analysis-grid">';
+            results.forEach(r => {
+                cardsHTML += `
+                    <div class="analysis-card">
+                        <h3>${r.name}</h3>
+                        <div style="margin: 20px 0;">
+                            <div style="margin: 10px 0;">
+                                <strong>Payback Period:</strong>
+                                <div class="metric-value ${r.payback === bestPayback ? 'best' : ''}">${r.payback !== 'N/A' ? r.payback.toFixed(2) + ' yrs' : 'N/A'} ${r.payback === bestPayback ? '✓' : ''}</div>
+                            </div>
+                            <div style="margin: 10px 0;">
+                                <strong>NPV:</strong>
+                                <div class="metric-value ${r.npv === bestNPV ? 'best' : ''}">$${r.npv.toLocaleString('en-US', {minimumFractionDigits: 0, maximumFractionDigits: 0})} ${r.npv === bestNPV ? '✓' : ''}</div>
+                            </div>
+                            <div style="margin: 10px 0;">
+                                <strong>ROI:</strong>
+                                <div class="metric-value ${r.roi === bestROI ? 'best' : ''}">${r.roi.toFixed(2)}% ${r.roi === bestROI ? '✓' : ''}</div>
+                            </div>
+                            <div style="margin: 10px 0;">
+                                <strong>IRR:</strong>
+                                <div class="metric-value ${r.irr === bestIRR ? 'best' : ''}">${r.irr.toFixed(2)}% ${r.irr === bestIRR ? '✓' : ''}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            cardsHTML += '</div>';
+            
+            container.innerHTML = comparisonHTML + recommendationHTML + cardsHTML;
+            
+            // Create charts
+            createCharts(results);
+        }
+
+        function createCharts(results) {
+            // Destroy existing charts
+            Object.values(charts).forEach(chart => chart.destroy());
+            charts = {};
+            
+            const isDark = document.body.classList.contains('dark-mode');
+            const textColor = isDark ? '#e0e0e0' : '#333333';
+            const gridColor = isDark ? '#2d3748' : '#e0e0e0';
+            
+            const chartDefaults = {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        labels: { color: textColor }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: { color: textColor },
+                        grid: { color: gridColor }
+                    },
+                    y: {
+                        ticks: { color: textColor },
+                        grid: { color: gridColor }
+                    }
+                }
+            };
+            
+            const colors = ['#667eea', '#28a745', '#ffc107', '#dc3545', '#17a2b8'];
+            
+            // Add charts container
+            const chartsHTML = `
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <h3 class="chart-title">Cash Flow Comparison</h3>
+                        <canvas id="cashFlowChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h3 class="chart-title">Metrics Comparison</h3>
+                        <canvas id="metricsChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h3 class="chart-title">NPV Sensitivity Analysis</h3>
+                        <canvas id="npvChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h3 class="chart-title">Cumulative Cash Flow</h3>
+                        <canvas id="cumulativeChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h3 class="chart-title">Investment Distribution</h3>
+                        <canvas id="investmentChart"></canvas>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('analysisResults').innerHTML += chartsHTML;
+            
+            // 1. Cash Flow Bar Chart
+            const cashFlowCtx = document.getElementById('cashFlowChart').getContext('2d');
+            charts.cashFlow = new Chart(cashFlowCtx, {
+                type: 'bar',
+                data: {
+                    labels: Array.from({length: appData.numYears}, (_, i) => `Year ${i + 1}`),
+                    datasets: results.map((r, idx) => ({
+                        label: r.name,
+                        data: r.cashFlows,
+                        backgroundColor: colors[idx],
+                        borderColor: colors[idx],
+                        borderWidth: 1
+                    }))
+                },
+                options: {
+                    ...chartDefaults,
+                    plugins: {
+                        ...chartDefaults.plugins,
+                        title: { display: false }
+                    }
+                }
+            });
+            
+            // 2. Metrics Radar Chart
+            const metricsCtx = document.getElementById('metricsChart').getContext('2d');
+            charts.metrics = new Chart(metricsCtx, {
+                type: 'radar',
+                data: {
+                    labels: ['NPV (scaled)', 'ROI', 'IRR', 'Payback (inv)'],
+                    datasets: results.map((r, idx) => ({
+                        label: r.name,
+                        data: [
+                            r.npv / 1000, // Scale NPV
+                            r.roi,
+                            r.irr,
+                            r.payback !== 'N/A' ? 100 / r.payback : 0 // Inverse payback
+                        ],
+                        backgroundColor: colors[idx] + '33',
+                        borderColor: colors[idx],
+                        borderWidth: 2
+                    }))
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            labels: { color: textColor }
+                        }
+                    },
+                    scales: {
+                        r: {
+                            ticks: { color: textColor },
+                            grid: { color: gridColor },
+                            pointLabels: { color: textColor }
+                        }
+                    }
+                }
+            });
+            
+            // 3. NPV Sensitivity Line Chart
+            const npvCtx = document.getElementById('npvChart').getContext('2d');
+            const rates = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20];
+            charts.npv = new Chart(npvCtx, {
+                type: 'line',
+                data: {
+                    labels: rates.map(r => r + '%'),
+                    datasets: results.map((r, idx) => ({
+                        label: r.name,
+                        data: rates.map(rate => calculateNPV(r.initialInvestment, r.cashFlows, rate)),
+                        borderColor: colors[idx],
+                        backgroundColor: colors[idx] + '33',
+                        tension: 0.4,
+                        fill: false
+                    }))
+                },
+                options: chartDefaults
+            });
+            
+            // 4. Cumulative Cash Flow Area Chart
+            const cumulativeCtx = document.getElementById('cumulativeChart').getContext('2d');
+            charts.cumulative = new Chart(cumulativeCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Start', ...Array.from({length: appData.numYears}, (_, i) => `Year ${i + 1}`)],
+                    datasets: results.map((r, idx) => {
+                        let cumulative = [-r.initialInvestment];
+                        r.cashFlows.forEach(cf => {
+                            cumulative.push(cumulative[cumulative.length - 1] + cf);
+                        });
+                        return {
+                            label: r.name,
+                            data: cumulative,
+                            borderColor: colors[idx],
+                            backgroundColor: colors[idx] + '33',
+                            tension: 0.4,
+                            fill: true
+                        };
+                    })
+                },
+                options: chartDefaults
+            });
+            
+            // 5. Investment Pie Chart
+            const investmentCtx = document.getElementById('investmentChart').getContext('2d');
+            charts.investment = new Chart(investmentCtx, {
+                type: 'pie',
+                data: {
+                    labels: results.map(r => r.name),
+                    datasets: [{
+                        data: results.map(r => r.initialInvestment),
+                        backgroundColor: colors.slice(0, results.length),
+                        borderColor: isDark ? '#16213e' : '#ffffff',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            labels: { color: textColor }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Report generation
+        function generateReport() {
+            const results = appData.projects.map(project => {
+                const payback = calculatePayback(project.initialInvestment, project.cashFlows);
+                const npv = calculateNPV(project.initialInvestment, project.cashFlows, appData.discountRate);
+                const roi = calculateROI(project.initialInvestment, project.cashFlows);
+                const irr = calculateIRR(project.initialInvestment, project.cashFlows);
+                
+                return {
+                    name: project.name,
+                    initialInvestment: project.initialInvestment,
+                    cashFlows: project.cashFlows,
+                    payback,
+                    npv,
+                    roi,
+                    irr
+                };
+            });
+            
+            const bestPayback = Math.min(...results.filter(r => r.payback !== 'N/A').map(r => r.payback));
+            const bestNPV = Math.max(...results.map(r => r.npv));
+            const bestROI = Math.max(...results.map(r => r.roi));
+            const bestIRR = Math.max(...results.map(r => r.irr));
+            
+            const scores = results.map(r => {
+                let score = 0;
+                if (r.payback === bestPayback) score++;
+                if (r.npv === bestNPV) score++;
+                if (r.roi === bestROI) score++;
+                if (r.irr === bestIRR) score++;
+                return score;
+            });
+            const recommendedIdx = scores.indexOf(Math.max(...scores));
+            const recommended = results[recommendedIdx];
+            
+            let reportHTML = `
+                <div class="report-header">
+                    <div style="border-top: 3px double #333; padding-top: 10px;">════════════════════════════════════</div>
+                    <h1>FINANCIAL FEASIBILITY ANALYSIS</h1>
+                    <p><strong>Assignment #1 - First Semester 2025-2026</strong></p>
+                    <div style="border-bottom: 1px solid #333; padding-bottom: 10px;">────────────────────────────────────</div>
+                    <p style="margin-top: 10px;">Date: ${new Date().toLocaleDateString()} | Discount Rate: ${appData.discountRate}% | Period: ${appData.numYears} years</p>
+                    <div style="border-bottom: 3px double #333;">════════════════════════════════════</div>
+                </div>
+                
+                <div class="report-section">
+                    <h2>📋 EXECUTIVE SUMMARY</h2>
+                    <p>This analysis evaluates ${appData.numProjects} investment projects over a ${appData.numYears}-year period using a discount rate of ${appData.discountRate}%. The evaluation employs four key financial metrics: Payback Period, Net Present Value (NPV), Return on Investment (ROI), and Internal Rate of Return (IRR).</p>
+                    <br>
+                    <p><strong>Key Findings:</strong></p>
+                    <ul>
+                        <li>Best Payback Period: ${results.find(r => r.payback === bestPayback)?.name || 'N/A'} (${bestPayback !== 'N/A' ? bestPayback.toFixed(2) + ' years' : 'N/A'})</li>
+                        <li>Highest NPV: ${results.find(r => r.npv === bestNPV).name} ($${bestNPV.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})})</li>
+                        <li>Highest ROI: ${results.find(r => r.roi === bestROI).name} (${bestROI.toFixed(2)}%)</li>
+                        <li>Highest IRR: ${results.find(r => r.irr === bestIRR).name} (${bestIRR.toFixed(2)}%)</li>
+                    </ul>
+                    <br>
+                    <p><strong>Recommendation:</strong> ${recommended.name} is recommended based on overall performance across all metrics.</p>
+                </div>
+            `;
+            
+            // Detailed calculations for each project
+            results.forEach(r => {
+                let cumulative = -r.initialInvestment;
+                let paybackCalc = `Year 0: -$${r.initialInvestment.toLocaleString()} (Cumulative: -$${r.initialInvestment.toLocaleString()})\n`;
+                
+                r.cashFlows.forEach((cf, idx) => {
+                    cumulative += cf;
+                    paybackCalc += `Year ${idx + 1}: +$${cf.toLocaleString()} (Cumulative: ${cumulative >= 0 ? '+' : ''}$${cumulative.toLocaleString()})${cumulative >= 0 && cumulative - cf < 0 ? ' ✓' : ''}\n`;
+                });
+                
+                if (r.payback !== 'N/A') {
+                    const wholeYears = Math.floor(r.payback);
+                    const fraction = r.payback - wholeYears;
+                    const remainingAmount = Math.abs(r.cashFlows.slice(0, wholeYears).reduce((sum, cf) => sum + cf, 0) - r.initialInvestment);
+                    paybackCalc += `Payback = ${wholeYears} + (${remainingAmount.toLocaleString()}/${r.cashFlows[wholeYears].toLocaleString()}) = ${r.payback.toFixed(2)} years`;
+                }
+                
+                let npvCalc = '';
+                let npvSum = 0;
+                r.cashFlows.forEach((cf, idx) => {
+                    const pv = cf / Math.pow(1 + appData.discountRate / 100, idx + 1);
+                    npvSum += pv;
+                    npvCalc += `Year ${idx + 1}: $${cf.toLocaleString()}/(1.${String(appData.discountRate).padStart(2, '0')})^${idx + 1} = $${pv.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}\n`;
+                });
+                npvCalc += `NPV = $${npvSum.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})} - $${r.initialInvestment.toLocaleString()} = $${r.npv.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+                
+                const totalReturns = r.cashFlows.reduce((sum, cf) => sum + cf, 0);
+                const profit = totalReturns - r.initialInvestment;
+                const annualProfit = profit / r.cashFlows.length;
+                const roiCalc = `Total Returns = $${totalReturns.toLocaleString()}
+Profit = $${totalReturns.toLocaleString()} - $${r.initialInvestment.toLocaleString()} = $${profit.toLocaleString()}
+Annual Profit = $${profit.toLocaleString()}/${r.cashFlows.length} = $${annualProfit.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
+ROI = ($${annualProfit.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}/$${r.initialInvestment.toLocaleString()}) × 100% = ${r.roi.toFixed(2)}%`;
+                
+                const irrCalc = `$${r.initialInvestment.toLocaleString()} = Σ($${r.cashFlows[0].toLocaleString()}/(1+IRR)^t)
+Solved using Newton-Raphson method
+IRR = ${r.irr.toFixed(2)}%`;
+                
+                reportHTML += `
+                    <div class="report-section">
+                        <h2>${r.name.toUpperCase()} - DETAILED CALCULATIONS</h2>
+                        
+                        <h3>PAYBACK PERIOD:</h3>
+                        <div class="calculation-block">${paybackCalc}</div>
+                        
+                        <h3>NET PRESENT VALUE (NPV):</h3>
+                        <div class="calculation-block">${npvCalc}</div>
+                        
+                        <h3>RETURN ON INVESTMENT (ROI):</h3>
+                        <div class="calculation-block">${roiCalc}</div>
+                        
+                        <h3>INTERNAL RATE OF RETURN (IRR):</h3>
+                        <div class="calculation-block">${irrCalc}</div>
+                    </div>
+                `;
+            });
+            
+            reportHTML += `
+                <div class="report-section">
+                    <h2>🏆 FINAL RECOMMENDATION</h2>
+                    <p><strong>${recommended.name}</strong> is the recommended investment based on comprehensive analysis:</p>
+                    <br>
+                    <ul>
+                        <li><strong>NPV:</strong> $${recommended.npv.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})} - ${recommended.npv === bestNPV ? 'Highest among all projects' : 'Competitive value'}</li>
+                        <li><strong>ROI:</strong> ${recommended.roi.toFixed(2)}% - ${recommended.roi === bestROI ? 'Best return rate' : 'Strong return rate'}</li>
+                        <li><strong>IRR:</strong> ${recommended.irr.toFixed(2)}% - ${recommended.irr === bestIRR ? 'Highest efficiency' : 'Good efficiency'}</li>
+                        <li><strong>Payback:</strong> ${recommended.payback !== 'N/A' ? recommended.payback.toFixed(2) + ' years' : 'N/A'} - ${recommended.payback === bestPayback ? 'Fastest recovery' : 'Reasonable recovery period'}</li>
+                    </ul>
+                    <br>
+                    <p>This project demonstrates the best overall financial performance and presents the lowest risk-adjusted return profile. It is recommended for immediate implementation subject to final due diligence and stakeholder approval.</p>
+                </div>
+            `;
+            
+            document.getElementById('reportContainer').innerHTML = reportHTML;
+        }
+
+        // Excel functions
+        function downloadTemplate() {
+            const wb = XLSX.utils.book_new();
+            
+            // Instructions sheet
+            const instructions = [
+                ['Financial Feasibility Analysis - Excel Template'],
+                [''],
+                ['Instructions:'],
+                ['1. Fill in the "Data Input" sheet with your project information'],
+                ['2. Enter discount rate, number of years, and number of projects'],
+                ['3. For each project, enter the initial investment and cash flows'],
+                ['4. Save the file and upload it back to the application'],
+                [''],
+                ['Sample data is provided in the "Samples" sheet for reference'],
+                [''],
+                ['Note: Do not modify the structure of the sheets']
+            ];
+            const wsInstructions = XLSX.utils.aoa_to_sheet(instructions);
+            XLSX.utils.book_append_sheet(wb, wsInstructions, 'Instructions');
+            
+            // Data Input sheet
+            const dataInput = [
+                ['Global Settings'],
+                ['Discount Rate (%)', 6],
+                ['Number of Years', 5],
+                ['Number of Projects', 3],
+                [''],
+                ['Project Data'],
+                ['Project Name', 'Initial Investment', 'Year 1', 'Year 2', 'Year 3', 'Year 4', 'Year 5'],
+                ['Project A', '', '', '', '', '', ''],
+                ['Project B', '', '', '', '', '', ''],
+                ['Project C', '', '', '', '', '', '']
+            ];
+            const wsDataInput = XLSX.utils.aoa_to_sheet(dataInput);
+            XLSX.utils.book_append_sheet(wb, wsDataInput, 'Data Input');
+            
+            // Samples sheet
+            const samples = [
+                ['Sample Data Sets'],
+                [''],
+                ['Tech Startup'],
+                ['Project', 'Investment', 'Y1', 'Y2', 'Y3', 'Y4', 'Y5'],
+                ['Project A', 50000, 15000, 15000, 15000, 15000, 15000],
+                ['Project B', 40000, 12000, 12000, 12000, 12000, 12000],
+                ['Project C', 60000, 18000, 18000, 18000, 18000, 18000],
+                [''],
+                ['Real Estate'],
+                ['Project', 'Investment', 'Y1', 'Y2', 'Y3', 'Y4', 'Y5'],
+                ['Project A', 200000, 45000, 48000, 50000, 52000, 55000],
+                ['Project B', 180000, 40000, 42000, 44000, 46000, 48000],
+                ['Project C', 220000, 50000, 52000, 54000, 56000, 60000]
+            ];
+            const wsSamples = XLSX.utils.aoa_to_sheet(samples);
+            XLSX.utils.book_append_sheet(wb, wsSamples, 'Samples');
+            
+            XLSX.writeFile(wb, 'Financial_Analysis_Template.xlsx');
+            showToast('Template downloaded!', 'success');
+        }
+
+        function exportCurrentData() {
+            const wb = XLSX.utils.book_new();
+            
+            // Current data
+            const data = [
+                ['Global Settings'],
+                ['Discount Rate (%)', appData.discountRate],
+                ['Number of Years', appData.numYears],
+                ['Number of Projects', appData.numProjects],
+                [''],
+                ['Project Data'],
+                ['Project Name', 'Initial Investment', ...Array.from({length: appData.numYears}, (_, i) => `Year ${i + 1}`)]
+            ];
+            
+            appData.projects.forEach(p => {
+                data.push([p.name, p.initialInvestment, ...p.cashFlows]);
+            });
+            
+            const ws = XLSX.utils.aoa_to_sheet(data);
+            XLSX.utils.book_append_sheet(wb, ws, 'Current Data');
+            
+            XLSX.writeFile(wb, 'Financial_Analysis_Current_Data.xlsx');
+            showToast('Data exported!', 'success');
+        }
+
+        function importExcel(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, {type: 'array'});
+                    const sheetName = workbook.SheetNames[0];
+                    const worksheet = workbook.Sheets[sheetName];
+                    const jsonData = XLSX.utils.sheet_to_json(worksheet, {header: 1});
+                    
+                    // Parse data
+                    appData.discountRate = parseFloat(jsonData[1][1]) || 6;
+                    appData.numYears = parseInt(jsonData[2][1]) || 5;
+                    appData.numProjects = parseInt(jsonData[3][1]) || 3;
+                    
+                    document.getElementById('discountRate').value = appData.discountRate;
+                    document.getElementById('numYears').value = appData.numYears;
+                    document.getElementById('numProjects').value = appData.numProjects;
+                    
+                    appData.projects = [];
+                    for (let i = 7; i < 7 + appData.numProjects; i++) {
+                        if (jsonData[i]) {
+                            appData.projects.push({
+                                name: jsonData[i][0] || `Project ${String.fromCharCode(65 + i - 7)}`,
+                                initialInvestment: parseFloat(jsonData[i][1]) || 0,
+                                cashFlows: jsonData[i].slice(2, 2 + appData.numYears).map(v => parseFloat(v) || 0)
+                            });
+                        }
+                    }
+                    
+                    renderProjects();
+                    updateProgress();
+                    saveData();
+                    showToast('Excel data imported successfully!', 'success');
+                } catch (error) {
+                    showToast('Error importing Excel file', 'error');
+                    console.error(error);
+                }
+            };
+            reader.readAsArrayBuffer(file);
+            event.target.value = '';
+        }
+
+        function exportToExcel() {
+            const wb = XLSX.utils.book_new();
+            
+            const results = appData.projects.map(project => {
+                const payback = calculatePayback(project.initialInvestment, project.cashFlows);
+                const npv = calculateNPV(project.initialInvestment, project.cashFlows, appData.discountRate);
+                const roi = calculateROI(project.initialInvestment, project.cashFlows);
+                const irr = calculateIRR(project.initialInvestment, project.cashFlows);
+                
+                return { name: project.name, initialInvestment: project.initialInvestment, cashFlows: project.cashFlows, payback, npv, roi, irr };
+            });
+            
+            // Summary sheet
+            const summary = [
+                ['FINANCIAL FEASIBILITY ANALYSIS REPORT'],
+                ['Assignment #1 - First Semester 2025-2026'],
+                ['Date: ' + new Date().toLocaleDateString()],
+                ['Discount Rate: ' + appData.discountRate + '%'],
+                ['Period: ' + appData.numYears + ' years'],
+                [''],
+                ['COMPARISON TABLE'],
+                ['Metric', ...results.map(r => r.name), 'Best'],
+                ['Payback Period', ...results.map(r => r.payback !== 'N/A' ? r.payback.toFixed(2) + ' years' : 'N/A'), ''],
+                ['NPV', ...results.map(r => '$' + r.npv.toFixed(2)), ''],
+                ['ROI', ...results.map(r => r.roi.toFixed(2) + '%'), ''],
+                ['IRR', ...results.map(r => r.irr.toFixed(2) + '%'), '']
+            ];
+            const wsSummary = XLSX.utils.aoa_to_sheet(summary);
+            XLSX.utils.book_append_sheet(wb, wsSummary, 'Summary');
+            
+            // Input Data sheet
+            const inputData = [
+                ['INPUT DATA'],
+                ['Discount Rate (%)', appData.discountRate],
+                ['Number of Years', appData.numYears],
+                [''],
+                ['Project Name', 'Initial Investment', ...Array.from({length: appData.numYears}, (_, i) => `Year ${i + 1}`)]
+            ];
+            appData.projects.forEach(p => {
+                inputData.push([p.name, p.initialInvestment, ...p.cashFlows]);
+            });
+            const wsInput = XLSX.utils.aoa_to_sheet(inputData);
+            XLSX.utils.book_append_sheet(wb, wsInput, 'Input Data');
+            
+            // Individual project sheets
+            results.forEach(r => {
+                const projectData = [
+                    [r.name.toUpperCase() + ' - DETAILED ANALYSIS'],
+                    [''],
+                    ['Initial Investment', '$' + r.initialInvestment.toLocaleString()],
+                    [''],
+                    ['Cash Flows'],
+                    ['Year', 'Cash Flow'],
+                    ...r.cashFlows.map((cf, idx) => [`Year ${idx + 1}`, '$' + cf.toLocaleString()]),
+                    [''],
+                    ['RESULTS'],
+                    ['Payback Period', r.payback !== 'N/A' ? r.payback.toFixed(2) + ' years' : 'N/A'],
+                    ['NPV', '$' + r.npv.toFixed(2)],
+                    ['ROI', r.roi.toFixed(2) + '%'],
+                    ['IRR', r.irr.toFixed(2) + '%']
+                ];
+                const wsProject = XLSX.utils.aoa_to_sheet(projectData);
+                XLSX.utils.book_append_sheet(wb, wsProject, r.name);
+            });
+            
+            XLSX.writeFile(wb, 'Financial_Analysis_Report.xlsx');
+            showToast('Excel report exported!', 'success');
+        }
+
+        function exportToPDF() {
+            window.print();
+            showToast('Use browser print dialog to save as PDF', 'success');
+        }
+
+        function exportAnalysis() {
+            exportToExcel();
+        }
+
+        // Formula toggle
+        function toggleFormulas() {
+            const content = document.getElementById('formulaContent');
+            const toggle = document.getElementById('formulaToggle');
+            content.classList.toggle('collapsed');
+            toggle.textContent = content.classList.contains('collapsed') ? '▶' : '▼';
+        }
+
+        // Local storage
+        function saveData() {
+            appData.discountRate = parseFloat(document.getElementById('discountRate')?.value || appData.discountRate);
+            localStorage.setItem('financialAnalysisData', JSON.stringify(appData));
+        }
+
+        function loadFromLocalStorage() {
+            const saved = localStorage.getItem('financialAnalysisData');
+            if (saved) {
+                try {
+                    appData = JSON.parse(saved);
+                    if (document.getElementById('discountRate')) {
+                        document.getElementById('discountRate').value = appData.discountRate;
+                        document.getElementById('numYears').value = appData.numYears;
+                        document.getElementById('numProjects').value = appData.numProjects;
+                    }
+                } catch (e) {
+                    console.error('Error loading saved data:', e);
+                }
+            }
+        }
+
+        // Toast notifications
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `
+                <span>${type === 'success' ? '✓' : type === 'error' ? '✗' : '⚠'}</span>
+                <span>${message}</span>
+            `;
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.animation = 'slideIn 0.3s ease reverse';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Confetti
+        function createConfetti() {
+            const colors = ['#667eea', '#764ba2', '#28a745', '#ffc107', '#dc3545'];
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDelay = Math.random() * 0.5 + 's';
+                    document.body.appendChild(confetti);
+                    setTimeout(() => confetti.remove(), 3000);
+                }, i * 30);
+            }
+        }
+    </script>
+</body>
+</html>
